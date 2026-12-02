@@ -4,7 +4,11 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
-import { MovementDTO, MovementsFilterDTO } from './movement.dto';
+import {
+  MovementDTO,
+  MovementsByCategoryDTO,
+  MovementsFilterDTO,
+} from './movement.dto';
 
 @Injectable()
 export class MovementService {
@@ -212,6 +216,56 @@ export class MovementService {
       if (error instanceof HttpException) throw error;
       console.log(error);
       throw new HttpException('Erro ao trazer gastos do mês', error.status);
+    }
+  }
+
+  async listMovementsByCategory(
+    panel_id: number,
+    query: MovementsByCategoryDTO,
+    user_id: string,
+  ) {
+    try {
+      await this.assertPanelOwnership(panel_id, user_id);
+
+      // Mesmo intervalo usado no gráfico de gastos do mês (panel.service)
+      const startDate = new Date(query.year, query.month - 1, 1);
+      const endDate = new Date(query.year, query.month, 1);
+
+      const movements = await this.prisma.movements.findMany({
+        where: {
+          painel_id: Number(panel_id),
+          category_id: query.category_id,
+          movement_type: 'OUT',
+          date: {
+            gte: startDate,
+            lt: endDate,
+          },
+        },
+        orderBy: {
+          date: 'desc',
+        },
+        select: {
+          id: true,
+          name: true,
+          value: true,
+          date: true,
+        },
+      });
+
+      const total = Number(
+        movements
+          .reduce((acc, movement) => acc + Number(movement.value), 0)
+          .toFixed(2),
+      );
+
+      return { total, movements };
+    } catch (error: any) {
+      if (error instanceof HttpException) throw error;
+      console.log(error);
+      throw new HttpException(
+        'Erro ao listar movimentações da categoria',
+        error.status ?? 500,
+      );
     }
   }
 

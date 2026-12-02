@@ -1,11 +1,30 @@
 import { Type } from 'class-transformer';
 import {
   IsDate,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
+  Max,
+  Min,
 } from 'class-validator';
+
+export class MovementsByCategoryDTO {
+  @Type(() => Number)
+  @IsInt()
+  category_id!: number;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(12)
+  month!: number;
+
+  @Type(() => Number)
+  @IsInt()
+  year!: number;
+}
 
 export class MovementDTO {
   @IsString()

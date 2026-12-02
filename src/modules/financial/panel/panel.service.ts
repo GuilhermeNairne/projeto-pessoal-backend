@@ -208,6 +208,7 @@ export class PanelService {
 
       const categories = panel.categories
         .map((category) => ({
+          id: category.id,
           x: category.name,
           y: Number(
             category.movements

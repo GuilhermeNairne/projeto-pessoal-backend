@@ -1,5 +1,9 @@
 import { MovementService } from './movement.service';
-import { MovementDTO, MovementsFilterDTO } from './movement.dto';
+import {
+  MovementDTO,
+  MovementsByCategoryDTO,
+  MovementsFilterDTO,
+} from './movement.dto';
 import {
   Body,
   Controller,
@@ -53,6 +57,19 @@ export class MovementController {
     return await this.movementService.listExpensesByMonth(
       panel_id,
       month,
+      req.user.id,
+    );
+  }
+
+  @Get('by-category/:panel_id')
+  async listMovementsByCategory(
+    @Param('panel_id') panel_id: number,
+    @Query() query: MovementsByCategoryDTO,
+    @Req() req,
+  ) {
+    return await this.movementService.listMovementsByCategory(
+      panel_id,
+      query,
       req.user.id,
     );
   }

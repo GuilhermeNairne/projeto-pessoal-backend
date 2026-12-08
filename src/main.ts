@@ -12,6 +12,7 @@ async function bootstrap() {
     origin: [
       'http://localhost:3001',
       'https://projeto-pessoal-frontend.vercel.app',
+      'https://painel-guilherme.com.br',
     ],
     credentials: true,
   });

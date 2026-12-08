@@ -1,8 +1,5 @@
-import {
-  ForbiddenException,
-  HttpException,
-  Injectable,
-} from '@nestjs/common';
+import { ForbiddenException, HttpException, Injectable } from '@nestjs/common';
+import { Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
 import {
   MovementDTO,
@@ -38,37 +35,39 @@ export class MovementService {
     await this.assertPanelOwnership(movement.painel_id, user_id);
   }
 
+  // Aplica (ou desfaz) o efeito da movimentação no saldo do painel
+  private async updatePanelBalance(
+    tx: Prisma.TransactionClient,
+    movement: {
+      painel_id: number;
+      movement_type: string;
+      value: Prisma.Decimal;
+    },
+    action: 'apply' | 'undo',
+  ) {
+    const isIncrement =
+      (movement.movement_type === 'IN') === (action === 'apply');
+
+    await tx.panels.update({
+      where: { id: movement.painel_id },
+      data: {
+        initial_value: isIncrement
+          ? { increment: movement.value }
+          : { decrement: movement.value },
+      },
+    });
+  }
+
   async createMovement(body: MovementDTO, user_id: string) {
     try {
       await this.assertPanelOwnership(body.painel_id, user_id);
 
-      const result = await this.prisma.movements.create({ data: body });
+      return await this.prisma.$transaction(async (tx) => {
+        const result = await tx.movements.create({ data: body });
+        await this.updatePanelBalance(tx, result, 'apply');
 
-      const panel = await this.prisma.panels.findUnique({
-        where: {
-          id: Number(body.painel_id),
-        },
-        select: {
-          initial_value: true,
-        },
+        return result;
       });
-
-      const current_value = Number(panel?.initial_value || 0);
-      const new_value =
-        body.movement_type === 'IN'
-          ? current_value + Number(body.value)
-          : current_value - Number(body.value);
-
-      await this.prisma.panels.update({
-        where: {
-          id: Number(body.painel_id),
-        },
-        data: {
-          initial_value: new_value,
-        },
-      });
-
-      return result;
     } catch (error: any) {
       if (error instanceof HttpException) throw error;
       console.log(error);
@@ -273,36 +272,16 @@ export class MovementService {
     try {
       await this.assertMovementOwnership(id, user_id);
 
-      const result = await this.prisma.movements.delete({
-        where: {
-          id: Number(id),
-        },
+      return await this.prisma.$transaction(async (tx) => {
+        const result = await tx.movements.delete({
+          where: {
+            id: Number(id),
+          },
+        });
+        await this.updatePanelBalance(tx, result, 'undo');
+
+        return result;
       });
-
-      const panel = await this.prisma.panels.findUnique({
-        where: {
-          id: result.painel_id,
-        },
-        select: {
-          initial_value: true,
-        },
-      });
-
-      const new_value =
-        result.movement_type === 'IN'
-          ? Number(panel?.initial_value) - Number(result.value)
-          : Number(panel?.initial_value) + Number(result.value);
-
-      await this.prisma.panels.update({
-        where: {
-          id: result.painel_id,
-        },
-        data: {
-          initial_value: new_value,
-        },
-      });
-
-      return result;
     } catch (error: any) {
       if (error instanceof HttpException) throw error;
       console.log(error);
@@ -325,14 +304,27 @@ export class MovementService {
         await this.assertPanelOwnership(body.painel_id, user_id);
       }
 
-      const result = await this.prisma.movements.update({
-        where: {
-          id: Number(id),
-        },
-        data: body,
-      });
+      return await this.prisma.$transaction(async (tx) => {
+        // Trava a linha para que edições simultâneas não desfaçam o mesmo valor
+        await tx.$queryRaw`SELECT id FROM movements WHERE id = ${Number(id)} FOR UPDATE`;
 
-      return result;
+        const previous = await tx.movements.findUniqueOrThrow({
+          where: {
+            id: Number(id),
+          },
+        });
+        const result = await tx.movements.update({
+          where: {
+            id: Number(id),
+          },
+          data: body,
+        });
+
+        await this.updatePanelBalance(tx, previous, 'undo');
+        await this.updatePanelBalance(tx, result, 'apply');
+
+        return result;
+      });
     } catch (error: any) {
       if (error instanceof HttpException) throw error;
       console.log(error);

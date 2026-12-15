@@ -237,13 +237,13 @@ describe("AuthController", () => {
 
       const result = await controller.resetPassword(
         req,
-        "new-password",
+        { newPassword: "Nova@Senha1" },
         res,
       );
 
       expect(authService.resetPassword).toHaveBeenCalledWith(
         "reset-password-token",
-        "new-password",
+        "Nova@Senha1",
       );
       expect(res.clearCookie).toHaveBeenCalledWith(
         "resetPasswordToken",

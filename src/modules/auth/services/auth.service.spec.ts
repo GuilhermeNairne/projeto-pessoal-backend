@@ -42,6 +42,7 @@ describe("AuthService", () => {
     createdAt: new Date(),
     passwordCodeRecovery: "hashed-code",
     passwordCodeRecoveryExpiresAt: new Date(Date.now() + 15 * 60_000),
+    roles: [{ id: 1, name: "Financeiro", created_at: new Date() }],
   };
 
   beforeEach(async () => {
@@ -111,6 +112,8 @@ describe("AuthService", () => {
           id: mockUser.id,
           name: mockUser.name,
           email: mockUser.email,
+          profilePicture: mockUser.profilePicture,
+          roles: mockUser.roles,
         },
         accessToken: "access-token",
         refreshToken: "refresh-token",
@@ -176,6 +179,8 @@ describe("AuthService", () => {
           id: mockUser.id,
           name: mockUser.name,
           email: mockUser.email,
+          profilePicture: mockUser.profilePicture,
+          roles: mockUser.roles,
         },
         accessToken: "new-access-token",
       });

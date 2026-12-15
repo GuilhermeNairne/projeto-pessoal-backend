@@ -1,10 +1,5 @@
-import {
-  IsEmail,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  MinLength,
-} from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { PasswordPolicy } from '../decorators/password-policy.decorator';
 
 export class RegisterDto {
   @IsString()
@@ -15,7 +10,7 @@ export class RegisterDto {
   @IsNotEmpty()
   email!: string;
 
-  @MinLength(6)
+  @PasswordPolicy()
   @IsNotEmpty()
   password!: string;
 

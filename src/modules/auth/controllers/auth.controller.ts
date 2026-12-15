@@ -3,6 +3,7 @@ import { RegisterDto } from '../dto/auth.dto';
 import { UpdateNameDto } from '../dto/update-name.dto';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import { DeleteAccountDto } from '../dto/delete-account.dto';
+import { ResetPasswordDto } from '../dto/reset-password.dto';
 import { AuthService } from '../services/auth.service';
 import { JwtAuthGuard } from 'src/modules/auth/guards/jwt-auth.guard';
 import { RecoveryPasswordUseCase } from '../useCases/recoveryPassword.useCase';
@@ -239,13 +240,13 @@ export class AuthController {
   @Post('reset-password')
   async resetPassword(
     @Req() req,
-    @Body('newPassword') newPassword: string,
+    @Body() body: ResetPasswordDto,
     @Res({ passthrough: true }) res,
   ) {
     const resetPasswordToken = req.cookies['resetPasswordToken'];
     const result = await this.authService.resetPassword(
       resetPasswordToken,
-      newPassword,
+      body.newPassword,
     );
 
     res.clearCookie('resetPasswordToken', this.resetPasswordTokenCookieOptions);

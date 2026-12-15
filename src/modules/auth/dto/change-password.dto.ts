@@ -1,11 +1,11 @@
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
+import { PasswordPolicy } from '../decorators/password-policy.decorator';
 
 export class ChangePasswordDto {
   @IsString()
   @IsNotEmpty()
   currentPassword!: string;
 
-  @IsString()
-  @MinLength(6)
+  @PasswordPolicy()
   newPassword!: string;
 }

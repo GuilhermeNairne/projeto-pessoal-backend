@@ -1,10 +1,18 @@
-import { ForbiddenException, HttpException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
 import {
   MovementDTO,
   MovementsByCategoryDTO,
   MovementsFilterDTO,
+  UpdateMovementDTO,
 } from './movement.dto';
 
 @Injectable()
@@ -25,14 +33,35 @@ export class MovementService {
   private async assertMovementOwnership(id: number, user_id: string) {
     const movement = await this.prisma.movements.findUnique({
       where: { id: Number(id) },
-      select: { painel_id: true },
+      select: { painel_id: true, category_id: true },
     });
 
     if (!movement) {
-      throw new ForbiddenException('Movimento não encontrado');
+      throw new NotFoundException('Movimento não encontrado');
     }
 
     await this.assertPanelOwnership(movement.painel_id, user_id);
+
+    return movement;
+  }
+
+  // Impede usar a categoria de outro painel (inclusive de outro usuário)
+  private async assertCategoryInPanel(category_id: number, painel_id: number) {
+    const category = await this.prisma.categories.findUnique({
+      where: { id: Number(category_id) },
+      select: { painel_id: true },
+    });
+
+    if (!category || category.painel_id !== Number(painel_id)) {
+      throw new BadRequestException('Categoria não pertence a este painel');
+    }
+  }
+
+  // Erros já tratados seguem como estão; os demais viram 500 sem expor detalhes
+  private handleError(error: unknown, message: string): never {
+    if (error instanceof HttpException) throw error;
+    console.log(error);
+    throw new InternalServerErrorException(message);
   }
 
   // Aplica (ou desfaz) o efeito da movimentação no saldo do painel
@@ -61,6 +90,7 @@ export class MovementService {
   async createMovement(body: MovementDTO, user_id: string) {
     try {
       await this.assertPanelOwnership(body.painel_id, user_id);
+      await this.assertCategoryInPanel(body.category_id, body.painel_id);
 
       return await this.prisma.$transaction(async (tx) => {
         const result = await tx.movements.create({ data: body });
@@ -68,13 +98,8 @@ export class MovementService {
 
         return result;
       });
-    } catch (error: any) {
-      if (error instanceof HttpException) throw error;
-      console.log(error);
-      throw new HttpException(
-        error ?? 'Erro ao criar movimento',
-        error.status ?? 500,
-      );
+    } catch (error) {
+      this.handleError(error, 'Erro ao criar movimento');
     }
   }
 
@@ -144,18 +169,17 @@ export class MovementService {
           totalPages,
         },
       };
-    } catch (error: any) {
-      if (error instanceof HttpException) throw error;
-      console.log(error);
-      throw new HttpException(
-        error ?? 'Erro ao listar movimentações',
-        error.status ?? 500,
-      );
+    } catch (error) {
+      this.handleError(error, 'Erro ao listar movimentações');
     }
   }
 
   async listExpensesByMonth(panel_id: number, month: number, user_id: string) {
     try {
+      if (month < 1 || month > 12) {
+        throw new BadRequestException('O mês deve estar entre 1 e 12');
+      }
+
       await this.assertPanelOwnership(panel_id, user_id);
 
       const year = new Date().getFullYear();
@@ -209,10 +233,8 @@ export class MovementService {
         total,
         data: result,
       };
-    } catch (error: any) {
-      if (error instanceof HttpException) throw error;
-      console.log(error);
-      throw new HttpException('Erro ao trazer gastos do mês', error.status);
+    } catch (error) {
+      this.handleError(error, 'Erro ao trazer gastos do mês');
     }
   }
 
@@ -256,13 +278,8 @@ export class MovementService {
       );
 
       return { total, movements };
-    } catch (error: any) {
-      if (error instanceof HttpException) throw error;
-      console.log(error);
-      throw new HttpException(
-        'Erro ao listar movimentações da categoria',
-        error.status ?? 500,
-      );
+    } catch (error) {
+      this.handleError(error, 'Erro ao listar movimentações da categoria');
     }
   }
 
@@ -280,26 +297,28 @@ export class MovementService {
 
         return result;
       });
-    } catch (error: any) {
-      if (error instanceof HttpException) throw error;
-      console.log(error);
-      throw new HttpException(
-        error ?? 'Erro ao deletar movimento',
-        error.status ?? 500,
-      );
+    } catch (error) {
+      this.handleError(error, 'Erro ao deletar movimento');
     }
   }
 
-  async updateMovement(
-    id: number,
-    body: Partial<MovementDTO>,
-    user_id: string,
-  ) {
+  async updateMovement(id: number, body: UpdateMovementDTO, user_id: string) {
     try {
-      await this.assertMovementOwnership(id, user_id);
+      const current = await this.assertMovementOwnership(id, user_id);
 
-      if (body.painel_id) {
+      if (body.painel_id !== undefined) {
         await this.assertPanelOwnership(body.painel_id, user_id);
+      }
+
+      // Só valida a categoria se o par painel/categoria mudar, para não
+      // bloquear a edição de movimentos antigos
+      const painel_id = body.painel_id ?? current.painel_id;
+      const category_id = body.category_id ?? current.category_id;
+      const pairChanged =
+        painel_id !== current.painel_id || category_id !== current.category_id;
+
+      if (pairChanged && category_id !== null) {
+        await this.assertCategoryInPanel(category_id, painel_id);
       }
 
       return await this.prisma.$transaction(async (tx) => {
@@ -323,13 +342,8 @@ export class MovementService {
 
         return result;
       });
-    } catch (error: any) {
-      if (error instanceof HttpException) throw error;
-      console.log(error);
-      throw new HttpException(
-        error ?? 'Erro ao atualizar movimento',
-        error.status ?? 500,
-      );
+    } catch (error) {
+      this.handleError(error, 'Erro ao atualizar movimento');
     }
   }
 }

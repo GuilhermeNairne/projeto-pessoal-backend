@@ -3,6 +3,7 @@ import {
   MovementDTO,
   MovementsByCategoryDTO,
   MovementsFilterDTO,
+  UpdateMovementDTO,
 } from './movement.dto';
 import {
   Body,
@@ -10,6 +11,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -35,7 +37,7 @@ export class MovementController {
 
   @Get('list/:panel_id')
   async listMovements(
-    @Param('panel_id') panel_id: number,
+    @Param('panel_id', ParseIntPipe) panel_id: number,
     @Query() filters: MovementsFilterDTO,
     @Req() req,
   ) {
@@ -50,8 +52,8 @@ export class MovementController {
 
   @Get('expenses/:panel_id')
   async listExpensesByMonth(
-    @Param('panel_id') panel_id: number,
-    @Query('month') month: number,
+    @Param('panel_id', ParseIntPipe) panel_id: number,
+    @Query('month', ParseIntPipe) month: number,
     @Req() req,
   ) {
     return await this.movementService.listExpensesByMonth(
@@ -63,7 +65,7 @@ export class MovementController {
 
   @Get('by-category/:panel_id')
   async listMovementsByCategory(
-    @Param('panel_id') panel_id: number,
+    @Param('panel_id', ParseIntPipe) panel_id: number,
     @Query() query: MovementsByCategoryDTO,
     @Req() req,
   ) {
@@ -75,7 +77,7 @@ export class MovementController {
   }
 
   @Delete('delete/:id')
-  async deleteMovement(@Param('id') id: number, @Req() req) {
+  async deleteMovement(@Param('id', ParseIntPipe) id: number, @Req() req) {
     const result = await this.movementService.deleteMovement(
       id,
       req.user.id,
@@ -86,8 +88,8 @@ export class MovementController {
 
   @Patch('update/:id')
   async updateMovement(
-    @Param('id') id: number,
-    @Body() body: Partial<MovementDTO>,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateMovementDTO,
     @Req() req,
   ) {
     const result = await this.movementService.updateMovement(

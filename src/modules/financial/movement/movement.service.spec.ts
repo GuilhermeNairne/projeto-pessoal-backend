@@ -120,3 +120,65 @@ describe('MovementService - panel balance', () => {
     expect(balance(2)).toBe(400);
   });
 });
+
+describe('MovementService - listMovements', () => {
+  let service: MovementService;
+  let findManyArgs: any;
+  let total: number;
+
+  const list = (filters: Record<string, string>) =>
+    service.listMovements(1, filters, 'user-1');
+
+  beforeEach(() => {
+    findManyArgs = undefined;
+    total = 40;
+
+    const prisma: any = {
+      panels: {
+        findUnique: () => Promise.resolve({ user_id: 'user-1' }),
+      },
+      movements: {
+        findMany: (args: any) => {
+          findManyArgs = args;
+          return Promise.resolve([]);
+        },
+        count: () => Promise.resolve(total),
+      },
+    };
+
+    service = new MovementService(prisma as PrismaService);
+  });
+
+  it('keeps the requested page when filters are active', async () => {
+    const { pagination } = await list({ movement_type: 'OUT', page: '2' });
+
+    expect(findManyArgs.skip).toBe(15);
+    expect(findManyArgs.where).toEqual({ painel_id: 1, movement_type: 'OUT' });
+    expect(pagination).toEqual({
+      total: 40,
+      page: 2,
+      perPage: 15,
+      totalPages: 3,
+    });
+  });
+
+  it('falls back to the last page when the requested one is past the end', async () => {
+    total = 10;
+
+    const { pagination } = await list({ name: 'mercado', page: '3' });
+
+    expect(findManyArgs.skip).toBe(0);
+    expect(pagination.page).toBe(1);
+  });
+
+  it('uses page 1 when there are no results or the page is invalid', async () => {
+    total = 0;
+    expect((await list({ category_id: '5', page: '4' })).pagination.page).toBe(
+      1,
+    );
+
+    total = 40;
+    expect((await list({ page: 'abc' })).pagination.page).toBe(1);
+    expect((await list({ page: '-2' })).pagination.page).toBe(1);
+  });
+});

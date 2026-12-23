@@ -88,14 +88,6 @@ export class MovementService {
 
       const perPage = 15;
 
-      const hasActiveFilters = !!(
-        filters.category_id ||
-        filters.movement_type ||
-        filters.name
-      );
-
-      const page = hasActiveFilters ? 1 : Number(filters.page) || 1;
-
       const where: any = {
         painel_id: Number(panel_id),
       };
@@ -118,6 +110,14 @@ export class MovementService {
       const order: 'asc' | 'desc' =
         filters.order_date?.toLowerCase() === 'asc' ? 'asc' : 'desc';
 
+      const total = await this.prisma.movements.count({ where });
+      const totalPages = Math.ceil(total / perPage);
+
+      // Se a página pedida não existe mais (ex.: filtro aplicado estando na
+      // página 3 e o resultado só tem 1 página), devolve a última página válida
+      const requestedPage = Math.max(1, Math.floor(Number(filters.page)) || 1);
+      const page = Math.min(requestedPage, Math.max(totalPages, 1));
+
       const result = await this.prisma.movements.findMany({
         where,
         orderBy: {
@@ -135,15 +135,13 @@ export class MovementService {
         },
       });
 
-      const total = await this.prisma.movements.count({ where });
-
       return {
         movements: result,
         pagination: {
           total,
           page,
           perPage,
-          totalPages: Math.ceil(total / perPage),
+          totalPages,
         },
       };
     } catch (error: any) {

@@ -61,9 +61,10 @@ export class MovementsFilterDTO {
   @IsOptional()
   movement_type?: string;
 
-  @IsString()
+  @Type(() => Number)
+  @IsInt()
   @IsOptional()
-  category_id?: string;
+  category_id?: number;
 
   @IsString()
   @IsOptional()

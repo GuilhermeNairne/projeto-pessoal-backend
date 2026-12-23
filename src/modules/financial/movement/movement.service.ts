@@ -93,7 +93,7 @@ export class MovementService {
       };
 
       if (filters.category_id) {
-        where.category_id = Number(filters.category_id);
+        where.category_id = filters.category_id;
       }
 
       if (filters.movement_type) {

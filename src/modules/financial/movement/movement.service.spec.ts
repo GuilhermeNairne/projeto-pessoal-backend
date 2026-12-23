@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from '@jest/globals';
 import { Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from 'src/modules/prisma/prisma.service';
-import type { MovementDTO } from './movement.dto';
+import type { MovementDTO, MovementsFilterDTO } from './movement.dto';
 import { MovementService } from './movement.service';
 
 describe('MovementService - panel balance', () => {
@@ -126,7 +126,7 @@ describe('MovementService - listMovements', () => {
   let findManyArgs: any;
   let total: number;
 
-  const list = (filters: Record<string, string>) =>
+  const list = (filters: MovementsFilterDTO) =>
     service.listMovements(1, filters, 'user-1');
 
   beforeEach(() => {
@@ -173,9 +173,7 @@ describe('MovementService - listMovements', () => {
 
   it('uses page 1 when there are no results or the page is invalid', async () => {
     total = 0;
-    expect((await list({ category_id: '5', page: '4' })).pagination.page).toBe(
-      1,
-    );
+    expect((await list({ category_id: 5, page: '4' })).pagination.page).toBe(1);
 
     total = 40;
     expect((await list({ page: 'abc' })).pagination.page).toBe(1);

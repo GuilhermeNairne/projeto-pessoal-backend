@@ -1,6 +1,7 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsDate,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -57,9 +58,13 @@ export class MovementsFilterDTO {
   @IsOptional()
   name?: string;
 
-  @IsString()
+  // Aceita maiúsculas ou minúsculas; vazio significa "todos os tipos"
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toUpperCase() || undefined : value,
+  )
   @IsOptional()
-  movement_type?: string;
+  @IsIn(['IN', 'OUT'])
+  movement_type?: 'IN' | 'OUT';
 
   @Type(() => Number)
   @IsInt()

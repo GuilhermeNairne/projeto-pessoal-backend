@@ -33,4 +33,27 @@ describe('MovementsFilterDTO', () => {
       });
     },
   );
+
+  it.each([
+    ['IN', 'IN'],
+    ['OUT', 'OUT'],
+    ['out', 'OUT'],
+    [' in ', 'IN'],
+  ])('accepts movement_type "%s" as %s', async (movement_type, expected) => {
+    expect((await parse({ movement_type })).movement_type).toBe(expected);
+  });
+
+  it('treats an empty movement_type as no filter', async () => {
+    expect((await parse({ movement_type: '' })).movement_type).toBeUndefined();
+    expect((await parse({})).movement_type).toBeUndefined();
+  });
+
+  it.each(['ENTRADA', 'INOUT', 'x'])(
+    'rejects movement_type "%s" with 400',
+    async (movement_type) => {
+      await expect(parse({ movement_type })).rejects.toMatchObject({
+        status: 400,
+      });
+    },
+  );
 });

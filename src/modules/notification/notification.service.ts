@@ -10,6 +10,7 @@ import { NotificationDTO, NotificationMethod } from './notification.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import type { Prisma } from 'src/generated/prisma/client';
+import { escapeHtml } from 'src/common/escape-html';
 
 type DbClient = PrismaService | Prisma.TransactionClient;
 
@@ -22,20 +23,6 @@ export type TarefaNotificationSource = {
 };
 
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);
-
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[char]!,
-  );
-}
 
 @Injectable()
 export class NotificationService {

@@ -58,7 +58,9 @@ export const ModelName = {
   roles: 'roles',
   categorias_tarefa: 'categorias_tarefa',
   tarefas: 'tarefas',
-  notifications: 'notifications'
+  notifications: 'notifications',
+  tickets: 'tickets',
+  ticket_messages: 'ticket_messages'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -180,6 +182,33 @@ export const NotificationsScalarFieldEnum = {
 } as const
 
 export type NotificationsScalarFieldEnum = (typeof NotificationsScalarFieldEnum)[keyof typeof NotificationsScalarFieldEnum]
+
+
+export const TicketsScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  area: 'area',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  closedAt: 'closedAt'
+} as const
+
+export type TicketsScalarFieldEnum = (typeof TicketsScalarFieldEnum)[keyof typeof TicketsScalarFieldEnum]
+
+
+export const Ticket_messagesScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  authorId: 'authorId',
+  message: 'message',
+  statusChange: 'statusChange',
+  createdAt: 'createdAt'
+} as const
+
+export type Ticket_messagesScalarFieldEnum = (typeof Ticket_messagesScalarFieldEnum)[keyof typeof Ticket_messagesScalarFieldEnum]
 
 
 export const SortOrder = {

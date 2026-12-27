@@ -54,6 +54,8 @@ model User {
   passwordCodeRecovery String?
   passwordCodeRecoveryExpiresAt DateTime?
   roles          roles[]
+  tickets        tickets[]
+  ticketMessages ticket_messages[]
 
   @@map("users")
 }
@@ -107,4 +109,54 @@ model notifications {
   tarefa      tarefas?           @relation(fields: [tarefaId], references: [id], onDelete: Cascade)
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
+}
+
+enum TicketArea {
+  GERAL
+  FINANCEIRO
+  TAREFAS
+  NOTIFICACOES
+}
+
+enum TicketStatus {
+  ABERTO
+  EM_ANDAMENTO
+  CONCLUIDO
+  RECUSADO
+}
+
+// Chamado de melhoria aberto por um usuário do painel
+model tickets {
+  id          Int               @id @default(autoincrement())
+  // null quando o autor excluiu a conta: o chamado continua no histórico
+  userId      String?
+  title       String            @db.VarChar(120)
+  description String
+  area        TicketArea        @default(GERAL)
+  status      TicketStatus      @default(ABERTO)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  // Preenchido quando o chamado vai para CONCLUIDO ou RECUSADO
+  closedAt    DateTime?
+  user        User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages    ticket_messages[]
+
+  @@index([status])
+  @@index([userId])
+}
+
+// Linha do tempo do chamado: respostas e trocas de status feitas pelo admin
+model ticket_messages {
+  id           Int           @id @default(autoincrement())
+  ticketId     Int
+  authorId     String?
+  // null quando a entrada foi só uma troca de status
+  message      String?
+  // Novo status, quando a entrada mudou o status do chamado
+  statusChange TicketStatus?
+  createdAt    DateTime      @default(now())
+  ticket       tickets       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author       User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId])
 }

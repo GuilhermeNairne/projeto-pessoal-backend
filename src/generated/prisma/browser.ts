@@ -57,3 +57,13 @@ export type tarefas = Prisma.tarefasModel
  * 
  */
 export type notifications = Prisma.notificationsModel
+/**
+ * Model tickets
+ * 
+ */
+export type tickets = Prisma.ticketsModel
+/**
+ * Model ticket_messages
+ * 
+ */
+export type ticket_messages = Prisma.ticket_messagesModel

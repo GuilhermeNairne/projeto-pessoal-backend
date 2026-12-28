@@ -16,3 +16,23 @@ export const NotificationMethod = {
 } as const
 
 export type NotificationMethod = (typeof NotificationMethod)[keyof typeof NotificationMethod]
+
+
+export const TicketArea = {
+  GERAL: 'GERAL',
+  FINANCEIRO: 'FINANCEIRO',
+  TAREFAS: 'TAREFAS',
+  NOTIFICACOES: 'NOTIFICACOES'
+} as const
+
+export type TicketArea = (typeof TicketArea)[keyof typeof TicketArea]
+
+
+export const TicketStatus = {
+  ABERTO: 'ABERTO',
+  EM_ANDAMENTO: 'EM_ANDAMENTO',
+  CONCLUIDO: 'CONCLUIDO',
+  RECUSADO: 'RECUSADO'
+} as const
+
+export type TicketStatus = (typeof TicketStatus)[keyof typeof TicketStatus]

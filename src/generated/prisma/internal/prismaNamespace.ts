@@ -391,7 +391,9 @@ export const ModelName = {
   roles: 'roles',
   categorias_tarefa: 'categorias_tarefa',
   tarefas: 'tarefas',
-  notifications: 'notifications'
+  notifications: 'notifications',
+  tickets: 'tickets',
+  ticket_messages: 'ticket_messages'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -407,7 +409,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "categories" | "movements" | "panels" | "user" | "roles" | "categorias_tarefa" | "tarefas" | "notifications"
+    modelProps: "categories" | "movements" | "panels" | "user" | "roles" | "categorias_tarefa" | "tarefas" | "notifications" | "tickets" | "ticket_messages"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1003,6 +1005,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    tickets: {
+      payload: Prisma.$ticketsPayload<ExtArgs>
+      fields: Prisma.ticketsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ticketsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ticketsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>
+        }
+        findFirst: {
+          args: Prisma.ticketsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ticketsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>
+        }
+        findMany: {
+          args: Prisma.ticketsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>[]
+        }
+        create: {
+          args: Prisma.ticketsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>
+        }
+        createMany: {
+          args: Prisma.ticketsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ticketsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>[]
+        }
+        delete: {
+          args: Prisma.ticketsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>
+        }
+        update: {
+          args: Prisma.ticketsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>
+        }
+        deleteMany: {
+          args: Prisma.ticketsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ticketsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ticketsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>[]
+        }
+        upsert: {
+          args: Prisma.ticketsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticketsPayload>
+        }
+        aggregate: {
+          args: Prisma.TicketsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTickets>
+        }
+        groupBy: {
+          args: Prisma.ticketsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ticketsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TicketsCountAggregateOutputType> | number
+        }
+      }
+    }
+    ticket_messages: {
+      payload: Prisma.$ticket_messagesPayload<ExtArgs>
+      fields: Prisma.ticket_messagesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ticket_messagesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ticket_messagesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>
+        }
+        findFirst: {
+          args: Prisma.ticket_messagesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ticket_messagesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>
+        }
+        findMany: {
+          args: Prisma.ticket_messagesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>[]
+        }
+        create: {
+          args: Prisma.ticket_messagesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>
+        }
+        createMany: {
+          args: Prisma.ticket_messagesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ticket_messagesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>[]
+        }
+        delete: {
+          args: Prisma.ticket_messagesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>
+        }
+        update: {
+          args: Prisma.ticket_messagesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>
+        }
+        deleteMany: {
+          args: Prisma.ticket_messagesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ticket_messagesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ticket_messagesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>[]
+        }
+        upsert: {
+          args: Prisma.ticket_messagesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ticket_messagesPayload>
+        }
+        aggregate: {
+          args: Prisma.Ticket_messagesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTicket_messages>
+        }
+        groupBy: {
+          args: Prisma.ticket_messagesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Ticket_messagesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ticket_messagesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Ticket_messagesCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1147,6 +1297,33 @@ export const NotificationsScalarFieldEnum = {
 export type NotificationsScalarFieldEnum = (typeof NotificationsScalarFieldEnum)[keyof typeof NotificationsScalarFieldEnum]
 
 
+export const TicketsScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  description: 'description',
+  area: 'area',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  closedAt: 'closedAt'
+} as const
+
+export type TicketsScalarFieldEnum = (typeof TicketsScalarFieldEnum)[keyof typeof TicketsScalarFieldEnum]
+
+
+export const Ticket_messagesScalarFieldEnum = {
+  id: 'id',
+  ticketId: 'ticketId',
+  authorId: 'authorId',
+  message: 'message',
+  statusChange: 'statusChange',
+  createdAt: 'createdAt'
+} as const
+
+export type Ticket_messagesScalarFieldEnum = (typeof Ticket_messagesScalarFieldEnum)[keyof typeof Ticket_messagesScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1251,6 +1428,34 @@ export type EnumNotificationMethodFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'NotificationMethod[]'
  */
 export type ListEnumNotificationMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NotificationMethod[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TicketArea'
+ */
+export type EnumTicketAreaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketArea'>
+    
+
+
+/**
+ * Reference to a field of type 'TicketArea[]'
+ */
+export type ListEnumTicketAreaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketArea[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TicketStatus'
+ */
+export type EnumTicketStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TicketStatus[]'
+ */
+export type ListEnumTicketStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TicketStatus[]'>
     
 
 
@@ -1370,6 +1575,8 @@ export type GlobalOmitConfig = {
   categorias_tarefa?: Prisma.categorias_tarefaOmit
   tarefas?: Prisma.tarefasOmit
   notifications?: Prisma.notificationsOmit
+  tickets?: Prisma.ticketsOmit
+  ticket_messages?: Prisma.ticket_messagesOmit
 }
 
 /* Types for Logging */

@@ -10,20 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { RegisterDto } from '../dto/auth.dto';
 import { MailService } from '../../mail/mail.service';
 import { UserRepository } from '../repositories/user.repository';
-
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[char]!,
-  );
-}
+import { escapeHtml } from 'src/common/escape-html';
 
 @Injectable()
 export class AuthService {
